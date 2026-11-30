@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a9b46d7e.js";
+            window.path_to_searchindex_js = "searchindex-fcd87a23.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-73279bd6.js"></script>
@@ -212,7 +212,7 @@
 <tr><td><code>dmcs2</code> (0x32)</td><td>⚪ Not implemented (optional)</td><td>Halt groups; every field is optional</td></tr>
 <tr><td>Hart arrays (<code>hawindowsel</code>/<code>hawindow</code>)</td><td>⚪ Not implemented (optional)</td><td><code>hasel</code> reads 0, one hart selected at a time</td></tr>
 <tr><td><code>custom0-15</code></td><td>⚪ Not implemented (optional)</td><td>—</td></tr>
-<tr><td>Multi-hart support</td><td>⚠️ Implemented, open issue</td><td>Parameterized <code>p.harts</code>, per-hart buses, <code>hartSel</code> selection; independent halt/resume and abstract commands per hart (2-hart VexiiRiscv). Hart-selection bugs fixed in <a href="https://github.com/SpinalHDL/SpinalHDL/pull/1972">SpinalHDL#1972</a> (merged). Open: an abstract register read occasionally returns the other hart's value right after a reset</td></tr>
+<tr><td>Multi-hart support</td><td>✅ Implemented</td><td>Parameterized <code>p.harts</code>, per-hart buses, <code>hartSel</code> selection; independent halt/resume and abstract commands per hart (2-hart VexiiRiscv). Hart-selection bugs fixed in <a href="https://github.com/SpinalHDL/SpinalHDL/pull/1972">SpinalHDL#1972</a> (merged).</td></tr>
 </tbody>
 </table>
 </div>
