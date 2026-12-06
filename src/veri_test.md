@@ -26,7 +26,7 @@ the broader regression matrix — much of it still open, especially on hardware.
 - [ ] Test trigger module: each trigger type, chaining, `dmode` security
 - [ ] Test System Bus Access error handling (if implemented)
 - [ ] Test authentication mechanism (if implemented)
-- [ ] Decide `dmstatus.version` claim (`2` = 0.13 vs `3` = 1.0). Upstream `dev` and the Arty image report 2. [SpinalHDL#2017](https://github.com/SpinalHDL/SpinalHDL/pull/2017) (open, `e93be07d6`) proposes 3 on `DebugModuleFiber` and leaves `dtmcs.version` at 1
+- [ ] Decide `dmstatus.version` claim (`2` = 0.13 vs `3` = 1.0). Upstream `dev` and the Arty image report 2. [SpinalHDL#2017](https://github.com/SpinalHDL/SpinalHDL/pull/2017) (open, head `72d651620`) sets `DebugModuleFiber` to version 3, leaves `dtmcs.version` at 1, and rejects a `version` other than 3 before the module is built
 - [ ] Regression suite for all implemented features (CI-friendly)
 
 ---
