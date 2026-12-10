@@ -16,17 +16,8 @@ the broader regression matrix — much of it still open, especially on hardware.
 - [x] GDB attach / registers / memory R/W over SWD
 - [x] GDB `break main` / `continue` / backtrace on preloaded demo (no GDB `load`)
 
-#### Still open
+#### Decided
 
-- [ ] Automated **SWD** stimuli via custom OpenOCD target on real **CMSIS-DAP** hardware (Arty)
-- [ ] Test `dmactive` activation/deactivation sequence (formal matrix)
-- [ ] Test abstract command error handling (all 7 `cmderr` codes)
-- [ ] Test EBREAK behavior with `dcsr.ebreakm` / `ebreaks` / `ebreaku` combinations
-- [ ] Test single-step across privilege mode transitions
-- [ ] Test trigger module: each trigger type, chaining, `dmode` security
-- [ ] Test System Bus Access error handling (if implemented)
-- [ ] Test authentication mechanism (if implemented)
-- [ ] Decide `dmstatus.version` claim (`2` = 0.13 vs `3` = 1.0). Upstream `dev` and the Arty image report 2. [SpinalHDL#2017](https://github.com/SpinalHDL/SpinalHDL/pull/2017) (open, head `72d651620`) sets `DebugModuleFiber` to version 3, leaves `dtmcs.version` at 1, and rejects a `version` other than 3 before the module is built
-- [ ] Regression suite for all implemented features (CI-friendly)
+- [x] `dmstatus.version` claim is 3 (1.0) on upstream `dev`. [SpinalHDL#2017](https://github.com/SpinalHDL/SpinalHDL/pull/2017) (merged `398ca6ed`, 2026-12-06, head `72d651620`) sets `DebugModuleFiber` to version 3, leaves `dtmcs.version` at 1, and rejects a `version` other than 3 before the module is built.
 
 ---
