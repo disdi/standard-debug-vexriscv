@@ -10,5 +10,7 @@
 - [Phase 2B](./Phase2B.md) SW-DP
 - [Phase 2C](./Phase2C.md) DMI gateway
 - [Phase 3](./sys_int.md) Integration (sim + OpenOCD + GDB)
+  - [Simulation (Verilator)](./sys_int_sim.md)
+  - [Hardware (Arty)](./sys_int_arty.md)
 - [Phase 4](./veri_test.md) Testing
 - [Phase 5](./docu.md) Documentation

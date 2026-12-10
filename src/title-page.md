@@ -21,8 +21,8 @@ Below are milestones planned in the project:
 | Phase 3 step 1 (LiteX + raw-AP smoke) | ✅ DPIDR + `dmstatus` over SWD |
 | Phase 3 step 2 (`riscv` + GDB) | ✅ Vexriscv fork — [disdi/openocd `vexriscv-gateway`](https://github.com/disdi/openocd/tree/vexriscv-gateway) (master + Gerrit 9786 + VexRiscv gateway) |
 | Phase 3 step 2b (demo `break` / `continue`) | ✅ Preload path on the Vexriscv fork; no GDB `load` in sim |
-| Phase 3 step 3 (JTAG on Arty) | ✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: [Phase 3](./sys_int.md) |
-| Phase 3 step 3 (SWD on Arty) | ✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + `riscv` examine + GDB `load` / `break` / `stepi`. Operator how-to: [Phase 3](./sys_int.md) |
+| Phase 3 step 3 (JTAG on Arty) | ✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: [Hardware (Arty)](./sys_int_arty.md) |
+| Phase 3 step 3 (SWD on Arty) | ✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + `riscv` examine + GDB `load` / `break` / `stepi`. Operator how-to: [Hardware (Arty)](./sys_int_arty.md) |
 | Phase 4–5 | Partial — sim and Arty attach done; full regression matrix and placeholder `DPIDR` / `AP_IDR` still open |
 
 **Conformance note:** the [RISC-V Debug Specification](https://docs.riscv.org/reference/debug/)

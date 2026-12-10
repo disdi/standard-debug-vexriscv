@@ -2,7 +2,7 @@
 
 ### Phase 4: Verification and Testing
 
-Host-visible **sim** paths that already pass are tracked under [Phase 3](./sys_int.md)
+Host-visible **sim** paths that already pass are tracked under [Simulation (Verilator)](./sys_int_sim.md)
 (raw-AP smoke, `riscv` examine, GDB attach/regs, demo break/continue). This chapter is
 the broader regression matrix — much of it still open, especially on hardware.
 
