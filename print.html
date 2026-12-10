@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-10d1f438.js";
+            window.path_to_searchindex_js = "searchindex-baa223af.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-73279bd6.js"></script>
+        <script src="toc-78212587.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -203,8 +203,8 @@
 <tr><td>Phase 3 step 1 (LiteX + raw-AP smoke)</td><td>✅ DPIDR + <code>dmstatus</code> over SWD</td></tr>
 <tr><td>Phase 3 step 2 (<code>riscv</code> + GDB)</td><td>✅ Vexriscv fork — <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a> (master + Gerrit 9786 + VexRiscv gateway)</td></tr>
 <tr><td>Phase 3 step 2b (demo <code>break</code> / <code>continue</code>)</td><td>✅ Preload path on the Vexriscv fork; no GDB <code>load</code> in sim</td></tr>
-<tr><td>Phase 3 step 3 (JTAG on Arty)</td><td>✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: <a href="#system-integration--swd">Phase 3</a></td></tr>
-<tr><td>Phase 3 step 3 (SWD on Arty)</td><td>✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + <code>riscv</code> examine + GDB <code>load</code> / <code>break</code> / <code>stepi</code>. Operator how-to: <a href="#system-integration--swd">Phase 3</a></td></tr>
+<tr><td>Phase 3 step 3 (JTAG on Arty)</td><td>✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: <a href="#hardware-based-workflow-using-arty">Hardware (Arty)</a></td></tr>
+<tr><td>Phase 3 step 3 (SWD on Arty)</td><td>✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + <code>riscv</code> examine + GDB <code>load</code> / <code>break</code> / <code>stepi</code>. Operator how-to: <a href="#hardware-based-workflow-using-arty">Hardware (Arty)</a></td></tr>
 <tr><td>Phase 4–5</td><td>Partial — sim and Arty attach done; full regression matrix and placeholder <code>DPIDR</code> / <code>AP_IDR</code> still open</td></tr>
 </tbody>
 </table>
@@ -799,431 +799,11 @@ VexRiscv gateway</strong> backend for the Phase 2C <code>DMI_ADDR</code> / <code
 <p>Upstream’s stock <code>riscv</code> target <strong>rejects <code>-dap</code></strong> at argument parsing, so Tcl-only
 <code>dap apreg</code> helpers cannot drive a GDB session — that is why the 9786 + gateway path exists.</p>
 <hr>
-<h2 id="simulation-based-workflow-using-verilator"><a class="header" href="#simulation-based-workflow-using-verilator">Simulation based workflow using verilator</a></h2>
-<h3 id="side-by-side"><a class="header" href="#side-by-side">Side-by-side</a></h3>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Terminal</th><th>JTAG — <strong>full three-terminal ✅</strong></th><th>SWD — <strong>full three-terminal ✅</strong></th></tr>
-</thead>
-<tbody>
-<tr><td><strong>1 — sim</strong></td><td><code>litex_sim … --with-privileged-debug --jtag-tap --with-jtagremote</code> → TCP <strong>44853</strong> (<code>jtagremote</code>)</td><td><code>litex_sim … --with-privileged-debug --with-swd-debug --with-swdremote</code> → TCP <strong>44854</strong> (<code>swdremote</code>); add <code>--ram-init=demo.bin</code> for demo debug</td></tr>
-<tr><td><strong>2 — OpenOCD</strong></td><td>Stock <code>riscv</code> target + <strong>fabric</strong> TAP — no vendor BSCAN in sim; examines hart; GDB <strong>:3333</strong></td><td><code>transport select swd</code> + DAP + <strong>Vexriscv fork</strong> <code>riscv</code>; examines hart; GDB <strong>:3333</strong></td></tr>
-<tr><td><strong>3 — GDB</strong></td><td><code>target extended-remote localhost:3333</code> → halt / regs / <code>load</code></td><td>attach + regs ✅; demo <strong><code>break main</code> / <code>continue</code> / <code>bt</code></strong> ✅ via <strong>preload</strong> (no GDB <code>load</code>)</td></tr>
-</tbody>
-</table>
-</div>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Capability</th><th>JTAG</th><th>SWD</th></tr>
-</thead>
-<tbody>
-<tr><td>Verilator SoC + official DM</td><td>✅</td><td>✅ (<code>_Swd</code> cluster)</td></tr>
-<tr><td>Wire transport in sim</td><td>✅ JTAG TAP + tunnel</td><td>✅ SW-DP (<code>DebugTransportModuleSwd</code>)</td></tr>
-<tr><td>OpenOCD sees transport</td><td>✅ TAP <code>0x10003fff</code></td><td>✅ SWD DPIDR <code>0x0ba11aab</code></td></tr>
-<tr><td>Read <code>dmstatus</code></td><td>✅ via <code>riscv</code> / DMI</td><td>✅ via <code>vexriscv_dmi_read 0x11</code> / smoke</td></tr>
-<tr><td><code>Examined RISC-V core</code></td><td>✅</td><td>✅ <code>XLEN=32, misa=0x40141101</code></td></tr>
-<tr><td>GDB halt / resume / <code>info registers</code></td><td>✅</td><td>✅</td></tr>
-<tr><td>Break / continue / backtrace</td><td>✅ (<code>load</code> OK on JTAG)</td><td>✅ via <code>--ram-init=demo.bin</code> + symbols; GDB <code>load</code> impractical in sim</td></tr>
-<tr><td>OpenOCD binary</td><td>stock master</td><td>stock master for raw-AP smoke; <strong>Vexriscv fork</strong> (<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>) for <code>riscv</code> / GDB</td></tr>
-</tbody>
-</table>
-</div>
-<hr>
-<h3 id="jtag--end-to-end-workflow"><a class="header" href="#jtag--end-to-end-workflow">JTAG — end-to-end workflow</a></h3>
-<p>Official stack only (<code>--with-privileged-debug</code> + full JTAG TAP in sim).</p>
-<p><strong>Prerequisites</strong></p>
+<p>The operator workflows are on their own pages:</p>
 <ul>
-<li><code>litex_sim</code> (LiteX venv)</li>
-<li>OpenOCD master with standard RISC-V target</li>
-<li><code>riscv64-unknown-elf-gdb</code></li>
+<li><a href="#simulation-based-workflow-using-verilator">Simulation (Verilator)</a></li>
+<li><a href="#hardware-based-workflow-using-arty">Hardware (Arty)</a></li>
 </ul>
-<p><strong>Configs</strong></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>openocd_jtag_remote.cfg</code></td><td><code>remote_bitbang</code> → <code>localhost:44853</code></td></tr>
-<tr><td><code>riscv_jtag_tunneled.tcl</code></td><td>TAP <code>irlen 6</code>, ID <code>0x10003fff</code>, <code>riscv use_bscan_tunnel 6 1</code></td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Terminal 1 — sim (keep running)</strong></p>
-<pre><code class="language-sh">litex_sim \
-  --integrated-main-ram-size=0x10000 \
-  --cpu-type=vexriscv_smp \
-  --cpu-variant=linux \
-  --cpu-count=1 \
-  --with-privileged-debug \
-  --jtag-tap \
-  --with-jtagremote \
-  --non-interactive
-</code></pre>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Flag</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--integrated-main-ram-size=0x10000</code></td><td>64 KiB main RAM for sim (demo load region)</td></tr>
-<tr><td><code>--cpu-type=vexriscv_smp</code> / <code>--cpu-variant=linux</code> / <code>--cpu-count=1</code></td><td>SMP Linux-capable cluster, 1 hart</td></tr>
-<tr><td><code>--with-privileged-debug</code></td><td>Official <code>DebugModule</code> + DTM (<code>_Pd</code> netlist token)</td></tr>
-<tr><td><code>--jtag-tap</code></td><td>Full JTAG TAP on cluster (<code>_JtagT</code>); needed so sim has TCK/TMS/TDI/TDO pads</td></tr>
-<tr><td><code>--with-jtagremote</code></td><td>LiteX sim module <code>jtagremote</code> — OpenOCD <code>remote_bitbang</code> on TCP <strong>44853</strong></td></tr>
-<tr><td><code>--non-interactive</code></td><td>Keep sim running (no local control menu); target for OpenOCD/GDB</td></tr>
-</tbody>
-</table>
-</div>
-<p>Wait for <code>Found port 44853</code> and BIOS prompt <code>litex&gt;</code>. First run may take several minutes
-(cluster regen + Verilator compile).</p>
-<p><strong>Terminal 2 — OpenOCD (after Terminal 1 is up)</strong></p>
-<pre><code class="language-sh">openocd -f openocd_jtag_remote.cfg -f riscv_jtag_tunneled.tcl
-</code></pre>
-<p>Success indicators:</p>
-<pre><code class="language-text">Info : JTAG tap: riscv.cpu tap/device found: 0x10003fff
-Info : Examined RISC-V core; found 1 harts
-Ready for Remote Connections
-Info : Listening on port 3333 for gdb connections
-</code></pre>
-<p><strong>Terminal 3 — GDB (after OpenOCD is ready)</strong></p>
-<pre><code class="language-sh">riscv64-unknown-elf-gdb demo/demo.elf
-</code></pre>
-<pre><code class="language-gdb">set remotetimeout 120
-set pagination off
-set arch riscv:rv32
-target extended-remote localhost:3333
-monitor reset halt
-x/8i $pc
-info registers
-</code></pre>
-<p>One-liner:</p>
-<pre><code class="language-sh">riscv64-unknown-elf-gdb -ex "set remotetimeout 120" \
-  -ex "target extended-remote localhost:3333" \
-  demo/demo.elf
-</code></pre>
-<p>Load <code>demo.elf</code> (linked at <code>0x40000000</code>) only after halt — this <code>litex_sim</code> invocation does
-<strong>not</strong> pass <code>--ram-init=demo.bin</code>, so the image is not preloaded:</p>
-<pre><code class="language-gdb">monitor reset halt
-load demo/demo.elf
-break main
-continue
-</code></pre>
-<p>If sim is slow and <code>keep_alive()</code> warnings (slow bitbang) are seen, prefer <code>target extended-remote</code>
-and <code>set remotetimeout 120</code>.</p>
-<hr>
-<h3 id="swd--openocd"><a class="header" href="#swd--openocd">SWD — OpenOCD</a></h3>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Lane</th><th>OpenOCD build</th><th>Configs</th><th>Gives you</th></tr>
-</thead>
-<tbody>
-<tr><td>raw AP</td><td>master</td><td><code>openocd_swd_remote.cfg</code> + <code>vexriscv_swd.cfg</code></td><td>DPIDR + <code>dap apreg</code> → <code>dmstatus</code>; <strong>no</strong> GDB</td></tr>
-<tr><td><code>riscv</code> <strong>Vexriscv fork</strong></td><td><a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a> (master + 9786 + gateway)</td><td>+ <code>vexriscv_swd_riscv_master.cfg</code></td><td>examine + halt/resume/regs + GDB :3333</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Prerequisites (SWD-specific)</strong></p>
-<ul>
-<li><code>litex_sim</code></li>
-<li>OpenOCD <strong>master</strong> with SWD <code>remote_bitbang</code> for smoke test</li>
-<li>For <code>riscv</code> / GDB: build from
-<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">https://github.com/disdi/openocd/tree/vexriscv-gateway</a>
-(stock master rejects <code>riscv -dap</code>)</li>
-<li><code>riscv64-unknown-elf-gdb</code>; use <strong><code>set remotetimeout 300</code></strong> on the SWD lane</li>
-</ul>
-<p><strong>Configs</strong></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>openocd_swd_remote.cfg</code></td><td><code>remote_bitbang</code> → <code>localhost:44854</code>, <code>transport select swd</code></td></tr>
-<tr><td><code>vexriscv_swd.cfg</code></td><td>SW-DP + DAP + <code>vexriscv_dmi_read/write</code> + <code>vexriscv_swd_smoke</code> — <strong>no</strong> <code>riscv</code> target</td></tr>
-<tr><td><code>vexriscv_swd_riscv_master.cfg</code></td><td>Vexriscv fork: <code>dtm create -type vexriscv-gateway</code> + <code>riscv</code> + <code>gdb-attach halt</code></td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>SWD Reading dmstatus, all the way down</strong></p>
-<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/swd_flow.png" alt="flow"><span class="img-wrapper"><img src="images/swd_flow.png" alt="flow"></span></label></p>
-<p><strong>Terminal 1 — sim (keep running)</strong></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Goal</th><th>Extra flag</th></tr>
-</thead>
-<tbody>
-<tr><td>Attach / regs / raw-AP smoke</td><td>(none) — wait for <code>Found port 44854</code> + BIOS <code>litex&gt;</code></td></tr>
-<tr><td>Debug the demo app (<code>break main</code> / <code>continue</code> / <code>bt</code>)</td><td><code>--ram-init=demo.bin</code> — wait for serialboot timeout → <code>Executing booted program at 0x40000000</code> → <code>litex-demo-app&gt;</code></td></tr>
-</tbody>
-</table>
-</div>
-<pre><code class="language-sh">litex_sim \
-  --integrated-main-ram-size=0x10000 \
-  --cpu-type=vexriscv_smp \
-  --cpu-variant=linux \
-  --cpu-count=1 \
-  --with-privileged-debug \
-  --with-swd-debug \
-  --with-swdremote \
-  --non-interactive
-  --ram-init=demo.bin
-</code></pre>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Flag</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--with-privileged-debug</code></td><td>Official <code>DebugModule</code> (required; SWD is official-stack only)</td></tr>
-<tr><td><code>--with-swd-debug</code></td><td>Cluster SWD transport + <code>_Swd</code> netlist token</td></tr>
-<tr><td><code>--with-swdremote</code></td><td>LiteX sim module <code>swdremote</code> — OpenOCD SWD bitbang on TCP <strong>44854</strong></td></tr>
-<tr><td><code>--ram-init=demo.bin</code></td><td>Preload demo into <code>main_ram</code> @ <code>0x40000000</code> (demo-debug only)</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Terminal 2 — raw-AP smoke</strong> (stock master; no GDB)</p>
-<p>One-shot:</p>
-<pre><code class="language-sh">openocd -s tcl \
-  -f openocd_swd_remote.cfg \
-  -f vexriscv_swd.cfg \
-  -c init -c vexriscv_swd_smoke -c shutdown
-</code></pre>
-<p>Verified success:</p>
-<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
-AP_IDR   = 0x74726976
-dmstatus = 0x004c0c82 (version=2 authenticated=1 allrunning=1 allhalted=0)
-PASS: SWD -&gt; SW-DP -&gt; DMI gateway -&gt; DebugModule
-</code></pre>
-<p>Interactive Tcl helpers (same two configs, stay open):</p>
-<pre><code class="language-tcl">vexriscv_swd_smoke
-vexriscv_dmi_read 0x11          ;# dmstatus
-</code></pre>
-<p><strong>Terminal 2 — <code>riscv</code> target + GDB server</strong> (Vexriscv fork: <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>)</p>
-<pre><code class="language-sh"># Use the openocd binary built from:
-#   https://github.com/disdi/openocd/tree/vexriscv-gateway
-openocd -s tcl \
-  -f openocd_swd_remote.cfg \
-  -f vexriscv_swd.cfg \
-  -f vexriscv_swd_riscv_master.cfg
-</code></pre>
-<p>Verified examine (real hart, not stub):</p>
-<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
-Info : [vexriscv.rv] datacount=1 progbufsize=2
-Info : [vexriscv.rv] Examined RISC-V core
-Info : [vexriscv.rv]  XLEN=32, misa=0x40141101
-vexriscv.rv halted due to debug-request.
-</code></pre>
-<p><code>misa=0x40141101</code> = RV32 I+M+A+S+U. Check halt/resume by <code>curstate</code>, not only by log
-lines: <code>resume</code> may print <code>halted due to single-step.</code> while stepping off a
-breakpoint — that is <strong>not</strong> a failure.</p>
-<p><strong>Terminal 3 — GDB</strong> (after the Vexriscv fork is listening on :3333)</p>
-<p>Start GDB with the ELF for <strong>symbols</strong> (attach-only or demo-debug):</p>
-<pre><code class="language-sh">riscv64-unknown-elf-gdb demo/demo.elf
-</code></pre>
-<h4 id="attach-and-inspect"><a class="header" href="#attach-and-inspect">Attach and inspect</a></h4>
-<pre><code class="language-gdb">set remotetimeout 300
-set pagination off
-set arch riscv:rv32
-target extended-remote localhost:3333
-info registers
-x/6i $pc
-</code></pre>
-<p><code>vexriscv_swd_riscv_master.cfg</code> sets <code>-event gdb-attach halt</code>, so GDB attaches to an
-<strong>already-halted</strong> target — no <code>monitor halt</code> is required.</p>
-<h4 id="debug-the-demo-app-break--continue--bt"><a class="header" href="#debug-the-demo-app-break--continue--bt">Debug the demo app (<code>break</code> / <code>continue</code> / <code>bt</code>)</a></h4>
-<p>If litex_sim is passed with <strong><code>--ram-init=demo.bin</code></strong> :</p>
-<pre><code class="language-gdb">set remotetimeout 300
-set pagination off
-set arch riscv:rv32
-target extended-remote localhost:3333
-# Image is already in main_ram via --ram-init=demo.bin.
-
-x/8xw 0x40000000        # confirm preload (e.g. 0x0b00006f 0x00000013 ...)
-set $pc = 0x40000000    # re-enter demo at _start so main is hit cleanly
-break main
-continue
-bt
-</code></pre>
-<p>Expected: stop at <code>main</code> (typically around <code>0x4000069c</code>); <code>bt</code> shows <code>#0  main ()</code>.</p>
-<hr>
-<h2 id="hardware-based-workflow-using-arty"><a class="header" href="#hardware-based-workflow-using-arty">Hardware based workflow using Arty</a></h2>
-<p>Reference manual: <a href="https://digilent.com/reference/programmable-logic/arty-a7/reference-manual">https://digilent.com/reference/programmable-logic/arty-a7/reference-manual</a></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th></th><th></th></tr>
-</thead>
-<tbody>
-<tr><td>Device</td><td><code>xc7a35ticsg324-1L</code> (<code>a7-35</code> variant)</td></tr>
-<tr><td>System clock</td><td><code>clk100</code>, 100 MHz</td></tr>
-<tr><td>USB</td><td>On-board FTDI FT2232HQ — <strong>USB-JTAG (programming) + USB-UART (console)</strong> on one cable</td></tr>
-<tr><td>Programmer</td><td>OpenOCD via <code>openocd_xc7_ft2232.cfg</code> + <code>bscan_spi_xc7a35t.bit</code></td></tr>
-<tr><td>PMOD connectors</td><td>JA/JB/JC/JD → <code>pmoda</code>/<code>pmodb</code>/<code>pmodc</code>/<code>pmodd</code></td></tr>
-<tr><td>SWD probe</td><td>External CMSIS-DAP (MCU-Link) on <strong>Pmod JB</strong> — not the on-board FTDI</td></tr>
-</tbody>
-</table>
-</div>
-<h3 id="jtag-on-arty--end-to-end-workflow"><a class="header" href="#jtag-on-arty--end-to-end-workflow">JTAG on Arty — end-to-end workflow</a></h3>
-<p>Official stack only (<code>--with-privileged-debug</code>).</p>
-<p><code>--with-privileged-debug</code> alone is <strong>not enough</strong> on hardware. Without <code>--jtag-tap</code> the DTM is
-tunneled, and its <code>debugPort_*</code> signals need a vendor boundary-scan primitive (<code>BSCANE2</code> on a
-Xilinx USER chain). That binding is now upstream as an explicit second flag,
-<strong><code>--with-cpu-jtag-debug</code></strong> — LiteX <a href="https://github.com/enjoy-digital/litex/pull/2572">#2572</a>
-(<code>LiteXSoC.add_cpu_jtag_debug()</code>, default USER4, IR <code>0x23</code>) and linux-on-litex-vexriscv
-<a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/459">#459</a>. USER1 stays free for
-<code>jtagbone</code>. It replaces the original
-<a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/458">#458</a>, which was closed unmerged;
-the hardware results below were taken with #458's <code>BSCANE2</code> instance, the same USER4 / IR <code>0x23</code>
-binding.</p>
-<p><strong>Prerequisites</strong></p>
-<ul>
-<li>Arty</li>
-<li>OpenOCD master with standard RISC-V target</li>
-<li><code>riscv64-unknown-elf-gdb</code></li>
-</ul>
-<p><strong>Configs</strong></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>openocd_arty_bscan.cfg</code></td><td>Fits on-board FT2232 into the Xilinx TAP</td></tr>
-<tr><td><code>openocd_arty_official.cfg</code></td><td>JTAG on Arty hardware. Composes <code>openocd_arty_bscan.cfg</code> (adapter + Xilinx TAP) with <code>riscv_jtag_tunneled.tcl</code> (the <code>riscv</code> target + <code>use_bscan_tunnel</code>).</td></tr>
-</tbody>
-</table>
-</div>
-<p>Terminal 1 — Build and Flash on Arty</p>
-<pre><code class="language-bash"># Stock LiteX + linux-on-litex-vexriscv master (litex#2572 / linux-on-litex-vexriscv#459)
-./make.py --board=arty --cpu-count=1 --with-privileged-debug --with-cpu-jtag-debug --build --load
-</code></pre>
-<p>Expected in OpenOCD: <code>Examined RISC-V core; found 1 harts</code> and <code>XLEN=32, misa=0x40141101</code>.</p>
-<p>Terminal 2 — OpenOCD (after Terminal 1 is up)</p>
-<pre><code class="language-bash">openocd -f litex/litex/tools/debug/openocd_arty_official.cfg
-</code></pre>
-<p>Terminal 3 — GDB (after OpenOCD is ready)</p>
-<pre><code class="language-bash">riscv64-unknown-elf-gdb -ex "set arch riscv:rv32"   -ex "target extended-remote localhost:3333"   linux-on-litex-vexriscv/build/arty/software/bios/bios.elf
-</code></pre>
-<hr>
-<h3 id="swd-on-arty--end-to-end-workflow"><a class="header" href="#swd-on-arty--end-to-end-workflow">SWD on Arty — end-to-end workflow</a></h3>
-<p>Official stack only (<code>--with-swd-debug</code>; that flag implies <code>--with-privileged-debug</code>).
-One transport per bitstream — do not combine with <code>--jtag-tap</code>.</p>
-<p><code>--with-swd-debug</code> alone is <strong>not enough</strong> on hardware. Unlike JTAG (which reuses the on-board FT2232 as a tunneled TAP), SWD needs an <strong>external CMSIS-DAP probe</strong> and two <strong>user I/O</strong> pins. Pinout lives in
-<a href="https://github.com/disdi/linux-on-litex-vexriscv/blob/swd-arty/soc_linux.py"><code>soc_linux.py</code></a>
-(<code>_swd_pmod_io</code> / <code>add_cpu_swd_debug</code>) on
-<a href="https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty">https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty</a>, proposed upstream as
-linux-on-litex-vexriscv <a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/469">#469</a>.
-The LiteX side (<code>--with-swd-debug</code>, <code>VexRiscvSMP.with_swd</code>) landed in LiteX
-<a href="https://github.com/enjoy-digital/litex/pull/2669">#2669</a> (<code>9e76f9ae0</code>). #469 is still open.</p>
-<p><strong>Prerequisites</strong></p>
-<ul>
-<li>Arty</li>
-<li>CMSIS-DAP probe (MCU-Link is the verified one) + jumper wires</li>
-<li>OpenOCD <strong>master</strong> for the raw-AP smoke; the <strong>Vexriscv fork</strong>
-(<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>) for GDB support.</li>
-<li><code>riscv64-unknown-elf-gdb</code></li>
-</ul>
-<p><strong>Hardware connection</strong></p>
-<p>Two USB cables to the host. The FTDI does <strong>not</strong> carry SWD.</p>
-<pre><code class="language-text">Host PC
- ├─ USB ── FT2232 (Arty J10) ── bitstream load + UART console
- └─ USB ── MCU-Link (CMSIS-DAP)
-              SWCLK ──► JB3 ──► cluster swd_clk ──► SwdPhy
-              SWDIO ◄─► JB7 ── IOBUF (swdio_i / o / oe)
-                                 └── SwdPhy → SwdDp → DMI gateway → DebugModule
-</code></pre>
-<p><code>--with-swd-debug</code> brings SWCLK / SWDIO out on <strong>Pmod JB</strong> (high-speed header: no 200 Ω series resistors, which matters for bidirectional SWDIO turnaround). Do <strong>not</strong> use JA or JD.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Signal</th><th>LiteX pin</th><th>Pmod JB</th><th>FPGA ball</th><th>Notes</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>SWCLK</strong></td><td><code>pmodb:2</code></td><td><strong>JB3</strong></td><td><code>D15</code></td><td>Probe-driven, gated clock</td></tr>
-<tr><td><strong>SWDIO</strong></td><td><code>pmodb:4</code></td><td><strong>JB7</strong></td><td><code>J17</code></td><td>Bidirectional; FPGA <code>PULLUP TRUE</code> (ADI)</td></tr>
-<tr><td><strong>GND</strong></td><td>—</td><td><strong>JB11</strong></td><td>—</td><td>Common ground (required)</td></tr>
-<tr><td><strong>GND (2nd)</strong></td><td>—</td><td><strong>JB5</strong></td><td>—</td><td><strong>Required</strong> — second ground return, see below</td></tr>
-<tr><td><strong>3.3 V (VTref)</strong></td><td>—</td><td><strong>JB12</strong></td><td>—</td><td><strong>Required for the MCU-Link</strong> — see below</td></tr>
-</tbody>
-</table>
-</div>
-<p>Looking into the 12-pin Pmod:</p>
-<pre><code class="language-text">JB1        JB2  JB3=SWCLK  JB4   JB5=GND(2nd)  JB6=3V3
-JB7=SWDIO  JB8  JB9        JB10  JB11=GND      JB12=3V3 (VTref)
-</code></pre>
-<p>MCU-Link 10-pin Cortex debug header → Arty:</p>
-<pre><code class="language-text">MCU-Link pin 4 (SWCLK)    → Arty JB3
-MCU-Link pin 2 (SWDIO)    → Arty JB7
-MCU-Link pin 3 (GND)      → Arty JB11
-MCU-Link pin 5 (GND)      → Arty JB5    (second ground, required)
-MCU-Link pin 1 (VTref)    → Arty JB12   (required on the MCU-Link)
-</code></pre>
-<p><strong>Configs</strong></p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>File</th><th>Role</th></tr>
-</thead>
-<tbody>
-<tr><td><code>openocd_arty_swd.cfg</code></td><td>CMSIS-DAP adapter. Hardware sibling of <code>openocd_swd_remote.cfg</code> — same DAP/DMI helpers, <code>remote_bitbang</code> swapped for <code>cmsis-dap</code> + <code>usb_bulk</code>.</td></tr>
-<tr><td><code>vexriscv_swd.cfg</code></td><td>SW-DP + DAP + <code>vexriscv_dmi_read/write</code> + <code>vexriscv_swd_smoke</code> — <strong>reused from sim, unchanged</strong></td></tr>
-<tr><td><code>vexriscv_swd_riscv_master.cfg</code></td><td>Vexriscv fork: <code>dtm create -type vexriscv-gateway</code> + <code>riscv</code> + <code>gdb-attach halt</code> — <strong>reused from sim, unchanged</strong></td></tr>
-</tbody>
-</table>
-</div>
-<p>Terminal 1 — Build and Flash on Arty</p>
-<pre><code class="language-bash">#   Needs linux-on-litex-vexriscv#469 (https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty)
-#   and LiteX#2669 (https://github.com/disdi/litex/tree/vexriscv-smp-swd)
-./make.py --board=arty --cpu-count=1 --with-swd-debug --build --load
-</code></pre>
-<p>The first SWD build regenerates the cluster via sbt (no <code>_Swd</code> netlist ships prebuilt).
-Expected name: <code>VexRiscvLitexSmpCluster_Cc1_…_Ood_Pd_Hb1_Swd</code>.</p>
-<p>Terminal 2 — raw-AP smoke (stock master; no GDB)</p>
-<pre><code class="language-bash">openocd -s tcl \
-  -f litex/litex/tools/debug/openocd_arty_swd.cfg \
-  -f litex/litex/tools/debug/vexriscv_swd.cfg \
-  -c init -c vexriscv_swd_smoke -c shutdown
-</code></pre>
-<p>Success indicators:</p>
-<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
-AP_IDR   = 0x74726976
-dmstatus = 0x004c0c82 (version=2 authenticated=1 allrunning=1 allhalted=0)
-PASS: SWD -&gt; SW-DP -&gt; DMI gateway -&gt; DebugModule
-</code></pre>
-<p><code>dmstatus</code> is bit-identical to the sim value.</p>
-<p>Terminal 2 — <code>riscv</code> target + GDB server (Vexriscv fork: <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>)</p>
-<pre><code class="language-bash"># Use the openocd binary built from:
-#   https://github.com/disdi/openocd/tree/vexriscv-gateway
-openocd -s tcl \
-  -f litex/litex/tools/debug/openocd_arty_swd.cfg \
-  -f litex/litex/tools/debug/vexriscv_swd.cfg \
-  -f litex/litex/tools/debug/vexriscv_swd_riscv_master.cfg
-</code></pre>
-<p>Success indicators:</p>
-<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
-Info : [vexriscv.rv] Examined RISC-V core
-Info : [vexriscv.rv]  XLEN=32, misa=0x40141101
-</code></pre>
-<p><code>misa=0x40141101</code> = RV32 I+M+A+S+U.</p>
-<p>Terminal 3 — GDB (after OpenOCD is ready)</p>
-<pre><code class="language-bash">riscv64-unknown-elf-gdb -ex "set arch riscv:rv32"   -ex "target extended-remote localhost:3333"   linux-on-litex-vexriscv/build/arty/software/bios/bios.elf
-</code></pre>
-<p>Hardware is not limited the way sim is: GDB <code>load</code> and <code>stepi</code> both work (CMSIS-DAP at
-1 MHz vs <code>swdremote</code> pacing). Debug <code>demo.elf</code> (linked at <code>0x40000000</code>):</p>
-<pre><code class="language-gdb">monitor halt
-load demo/demo.elf
-set $pc = 0x40000000
-break main
-continue
-bt
-</code></pre>
-<p>Expected: stop at <code>main</code> (typically around <code>0x4000069c</code>); <code>bt</code> shows <code>#0  main ()</code>.</p>
-<hr>
 <h2 id="vexiiriscv-over-swd"><a class="header" href="#vexiiriscv-over-swd">VexiiRiscv over SWD</a></h2>
 <p>The same SWD transport and <code>DebugModule</code> now also serve <strong>VexiiRiscv</strong>
 <a href="https://github.com/SpinalHDL/VexiiRiscv/pull/184">VexiiRiscv#184</a>. No new
@@ -1494,9 +1074,436 @@ riscv64-unknown-elf-gdb -ex 'set arch riscv:rv32' -ex 'set mem inaccessible-by-d
 (gdb) continue
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="simulation-based-workflow-using-verilator"><a class="header" href="#simulation-based-workflow-using-verilator">Simulation based workflow using verilator</a></h1>
+<p>Part of <a href="#system-integration--swd">Phase 3</a>. The repository table and the OpenOCD lanes stay on that page.</p>
+<h2 id="side-by-side"><a class="header" href="#side-by-side">Side-by-side</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Terminal</th><th>JTAG — <strong>full three-terminal ✅</strong></th><th>SWD — <strong>full three-terminal ✅</strong></th></tr>
+</thead>
+<tbody>
+<tr><td><strong>1 — sim</strong></td><td><code>litex_sim … --with-privileged-debug --jtag-tap --with-jtagremote</code> → TCP <strong>44853</strong> (<code>jtagremote</code>)</td><td><code>litex_sim … --with-privileged-debug --with-swd-debug --with-swdremote</code> → TCP <strong>44854</strong> (<code>swdremote</code>); add <code>--ram-init=demo.bin</code> for demo debug</td></tr>
+<tr><td><strong>2 — OpenOCD</strong></td><td>Stock <code>riscv</code> target + <strong>fabric</strong> TAP — no vendor BSCAN in sim; examines hart; GDB <strong>:3333</strong></td><td><code>transport select swd</code> + DAP + <strong>Vexriscv fork</strong> <code>riscv</code>; examines hart; GDB <strong>:3333</strong></td></tr>
+<tr><td><strong>3 — GDB</strong></td><td><code>target extended-remote localhost:3333</code> → halt / regs / <code>load</code></td><td>attach + regs ✅; demo <strong><code>break main</code> / <code>continue</code> / <code>bt</code></strong> ✅ via <strong>preload</strong> (no GDB <code>load</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Capability</th><th>JTAG</th><th>SWD</th></tr>
+</thead>
+<tbody>
+<tr><td>Verilator SoC + official DM</td><td>✅</td><td>✅ (<code>_Swd</code> cluster)</td></tr>
+<tr><td>Wire transport in sim</td><td>✅ JTAG TAP + tunnel</td><td>✅ SW-DP (<code>DebugTransportModuleSwd</code>)</td></tr>
+<tr><td>OpenOCD sees transport</td><td>✅ TAP <code>0x10003fff</code></td><td>✅ SWD DPIDR <code>0x0ba11aab</code></td></tr>
+<tr><td>Read <code>dmstatus</code></td><td>✅ via <code>riscv</code> / DMI</td><td>✅ via <code>vexriscv_dmi_read 0x11</code> / smoke</td></tr>
+<tr><td><code>Examined RISC-V core</code></td><td>✅</td><td>✅ <code>XLEN=32, misa=0x40141101</code></td></tr>
+<tr><td>GDB halt / resume / <code>info registers</code></td><td>✅</td><td>✅</td></tr>
+<tr><td>Break / continue / backtrace</td><td>✅ (<code>load</code> OK on JTAG)</td><td>✅ via <code>--ram-init=demo.bin</code> + symbols; GDB <code>load</code> impractical in sim</td></tr>
+<tr><td>OpenOCD binary</td><td>stock master</td><td>stock master for raw-AP smoke; <strong>Vexriscv fork</strong> (<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>) for <code>riscv</code> / GDB</td></tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="jtag--end-to-end-workflow"><a class="header" href="#jtag--end-to-end-workflow">JTAG — end-to-end workflow</a></h2>
+<p>Official stack only (<code>--with-privileged-debug</code> + full JTAG TAP in sim).</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li><code>litex_sim</code> (LiteX venv)</li>
+<li>OpenOCD master with standard RISC-V target</li>
+<li><code>riscv64-unknown-elf-gdb</code></li>
+</ul>
+<p><strong>Configs</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>openocd_jtag_remote.cfg</code></td><td><code>remote_bitbang</code> → <code>localhost:44853</code></td></tr>
+<tr><td><code>riscv_jtag_tunneled.tcl</code></td><td>TAP <code>irlen 6</code>, ID <code>0x10003fff</code>, <code>riscv use_bscan_tunnel 6 1</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Terminal 1 — sim (keep running)</strong></p>
+<pre><code class="language-sh">litex_sim \
+  --integrated-main-ram-size=0x10000 \
+  --cpu-type=vexriscv_smp \
+  --cpu-variant=linux \
+  --cpu-count=1 \
+  --with-privileged-debug \
+  --jtag-tap \
+  --with-jtagremote \
+  --non-interactive
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Flag</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--integrated-main-ram-size=0x10000</code></td><td>64 KiB main RAM for sim (demo load region)</td></tr>
+<tr><td><code>--cpu-type=vexriscv_smp</code> / <code>--cpu-variant=linux</code> / <code>--cpu-count=1</code></td><td>SMP Linux-capable cluster, 1 hart</td></tr>
+<tr><td><code>--with-privileged-debug</code></td><td>Official <code>DebugModule</code> + DTM (<code>_Pd</code> netlist token)</td></tr>
+<tr><td><code>--jtag-tap</code></td><td>Full JTAG TAP on cluster (<code>_JtagT</code>); needed so sim has TCK/TMS/TDI/TDO pads</td></tr>
+<tr><td><code>--with-jtagremote</code></td><td>LiteX sim module <code>jtagremote</code> — OpenOCD <code>remote_bitbang</code> on TCP <strong>44853</strong></td></tr>
+<tr><td><code>--non-interactive</code></td><td>Keep sim running (no local control menu); target for OpenOCD/GDB</td></tr>
+</tbody>
+</table>
+</div>
+<p>Wait for <code>Found port 44853</code> and BIOS prompt <code>litex&gt;</code>. First run may take several minutes
+(cluster regen + Verilator compile).</p>
+<p><strong>Terminal 2 — OpenOCD (after Terminal 1 is up)</strong></p>
+<pre><code class="language-sh">openocd -f openocd_jtag_remote.cfg -f riscv_jtag_tunneled.tcl
+</code></pre>
+<p>Success indicators:</p>
+<pre><code class="language-text">Info : JTAG tap: riscv.cpu tap/device found: 0x10003fff
+Info : Examined RISC-V core; found 1 harts
+Ready for Remote Connections
+Info : Listening on port 3333 for gdb connections
+</code></pre>
+<p><strong>Terminal 3 — GDB (after OpenOCD is ready)</strong></p>
+<pre><code class="language-sh">riscv64-unknown-elf-gdb demo/demo.elf
+</code></pre>
+<pre><code class="language-gdb">set remotetimeout 120
+set pagination off
+set arch riscv:rv32
+target extended-remote localhost:3333
+monitor reset halt
+x/8i $pc
+info registers
+</code></pre>
+<p>One-liner:</p>
+<pre><code class="language-sh">riscv64-unknown-elf-gdb -ex "set remotetimeout 120" \
+  -ex "target extended-remote localhost:3333" \
+  demo/demo.elf
+</code></pre>
+<p>Load <code>demo.elf</code> (linked at <code>0x40000000</code>) only after halt — this <code>litex_sim</code> invocation does
+<strong>not</strong> pass <code>--ram-init=demo.bin</code>, so the image is not preloaded:</p>
+<pre><code class="language-gdb">monitor reset halt
+load demo/demo.elf
+break main
+continue
+</code></pre>
+<p>If sim is slow and <code>keep_alive()</code> warnings (slow bitbang) are seen, prefer <code>target extended-remote</code>
+and <code>set remotetimeout 120</code>.</p>
+<hr>
+<h2 id="swd--openocd"><a class="header" href="#swd--openocd">SWD — OpenOCD</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Lane</th><th>OpenOCD build</th><th>Configs</th><th>Gives you</th></tr>
+</thead>
+<tbody>
+<tr><td>raw AP</td><td>master</td><td><code>openocd_swd_remote.cfg</code> + <code>vexriscv_swd.cfg</code></td><td>DPIDR + <code>dap apreg</code> → <code>dmstatus</code>; <strong>no</strong> GDB</td></tr>
+<tr><td><code>riscv</code> <strong>Vexriscv fork</strong></td><td><a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a> (master + 9786 + gateway)</td><td>+ <code>vexriscv_swd_riscv_master.cfg</code></td><td>examine + halt/resume/regs + GDB :3333</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Prerequisites (SWD-specific)</strong></p>
+<ul>
+<li><code>litex_sim</code></li>
+<li>OpenOCD <strong>master</strong> with SWD <code>remote_bitbang</code> for smoke test</li>
+<li>For <code>riscv</code> / GDB: build from
+<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">https://github.com/disdi/openocd/tree/vexriscv-gateway</a>
+(stock master rejects <code>riscv -dap</code>)</li>
+<li><code>riscv64-unknown-elf-gdb</code>; use <strong><code>set remotetimeout 300</code></strong> on the SWD lane</li>
+</ul>
+<p><strong>Configs</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>openocd_swd_remote.cfg</code></td><td><code>remote_bitbang</code> → <code>localhost:44854</code>, <code>transport select swd</code></td></tr>
+<tr><td><code>vexriscv_swd.cfg</code></td><td>SW-DP + DAP + <code>vexriscv_dmi_read/write</code> + <code>vexriscv_swd_smoke</code> — <strong>no</strong> <code>riscv</code> target</td></tr>
+<tr><td><code>vexriscv_swd_riscv_master.cfg</code></td><td>Vexriscv fork: <code>dtm create -type vexriscv-gateway</code> + <code>riscv</code> + <code>gdb-attach halt</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>SWD Reading dmstatus, all the way down</strong></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/swd_flow.png" alt="flow"><span class="img-wrapper"><img src="images/swd_flow.png" alt="flow"></span></label></p>
+<p><strong>Terminal 1 — sim (keep running)</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Goal</th><th>Extra flag</th></tr>
+</thead>
+<tbody>
+<tr><td>Attach / regs / raw-AP smoke</td><td>(none) — wait for <code>Found port 44854</code> + BIOS <code>litex&gt;</code></td></tr>
+<tr><td>Debug the demo app (<code>break main</code> / <code>continue</code> / <code>bt</code>)</td><td><code>--ram-init=demo.bin</code> — wait for serialboot timeout → <code>Executing booted program at 0x40000000</code> → <code>litex-demo-app&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-sh">litex_sim \
+  --integrated-main-ram-size=0x10000 \
+  --cpu-type=vexriscv_smp \
+  --cpu-variant=linux \
+  --cpu-count=1 \
+  --with-privileged-debug \
+  --with-swd-debug \
+  --with-swdremote \
+  --non-interactive
+  --ram-init=demo.bin
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Flag</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--with-privileged-debug</code></td><td>Official <code>DebugModule</code> (required; SWD is official-stack only)</td></tr>
+<tr><td><code>--with-swd-debug</code></td><td>Cluster SWD transport + <code>_Swd</code> netlist token</td></tr>
+<tr><td><code>--with-swdremote</code></td><td>LiteX sim module <code>swdremote</code> — OpenOCD SWD bitbang on TCP <strong>44854</strong></td></tr>
+<tr><td><code>--ram-init=demo.bin</code></td><td>Preload demo into <code>main_ram</code> @ <code>0x40000000</code> (demo-debug only)</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Terminal 2 — raw-AP smoke</strong> (stock master; no GDB)</p>
+<p>One-shot:</p>
+<pre><code class="language-sh">openocd -s tcl \
+  -f openocd_swd_remote.cfg \
+  -f vexriscv_swd.cfg \
+  -c init -c vexriscv_swd_smoke -c shutdown
+</code></pre>
+<p>Verified success:</p>
+<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
+AP_IDR   = 0x74726976
+dmstatus = 0x004c0c82 (version=2 authenticated=1 allrunning=1 allhalted=0)
+PASS: SWD -&gt; SW-DP -&gt; DMI gateway -&gt; DebugModule
+</code></pre>
+<p>Interactive Tcl helpers (same two configs, stay open):</p>
+<pre><code class="language-tcl">vexriscv_swd_smoke
+vexriscv_dmi_read 0x11          ;# dmstatus
+</code></pre>
+<p><strong>Terminal 2 — <code>riscv</code> target + GDB server</strong> (Vexriscv fork: <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>)</p>
+<pre><code class="language-sh"># Use the openocd binary built from:
+#   https://github.com/disdi/openocd/tree/vexriscv-gateway
+openocd -s tcl \
+  -f openocd_swd_remote.cfg \
+  -f vexriscv_swd.cfg \
+  -f vexriscv_swd_riscv_master.cfg
+</code></pre>
+<p>Verified examine (real hart, not stub):</p>
+<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
+Info : [vexriscv.rv] datacount=1 progbufsize=2
+Info : [vexriscv.rv] Examined RISC-V core
+Info : [vexriscv.rv]  XLEN=32, misa=0x40141101
+vexriscv.rv halted due to debug-request.
+</code></pre>
+<p><code>misa=0x40141101</code> = RV32 I+M+A+S+U. Check halt/resume by <code>curstate</code>, not only by log
+lines: <code>resume</code> may print <code>halted due to single-step.</code> while stepping off a
+breakpoint — that is <strong>not</strong> a failure.</p>
+<p><strong>Terminal 3 — GDB</strong> (after the Vexriscv fork is listening on :3333)</p>
+<p>Start GDB with the ELF for <strong>symbols</strong> (attach-only or demo-debug):</p>
+<pre><code class="language-sh">riscv64-unknown-elf-gdb demo/demo.elf
+</code></pre>
+<h3 id="attach-and-inspect"><a class="header" href="#attach-and-inspect">Attach and inspect</a></h3>
+<pre><code class="language-gdb">set remotetimeout 300
+set pagination off
+set arch riscv:rv32
+target extended-remote localhost:3333
+info registers
+x/6i $pc
+</code></pre>
+<p><code>vexriscv_swd_riscv_master.cfg</code> sets <code>-event gdb-attach halt</code>, so GDB attaches to an
+<strong>already-halted</strong> target — no <code>monitor halt</code> is required.</p>
+<h3 id="debug-the-demo-app-break--continue--bt"><a class="header" href="#debug-the-demo-app-break--continue--bt">Debug the demo app (<code>break</code> / <code>continue</code> / <code>bt</code>)</a></h3>
+<p>If litex_sim is passed with <strong><code>--ram-init=demo.bin</code></strong> :</p>
+<pre><code class="language-gdb">set remotetimeout 300
+set pagination off
+set arch riscv:rv32
+target extended-remote localhost:3333
+# Image is already in main_ram via --ram-init=demo.bin.
+
+x/8xw 0x40000000        # confirm preload (e.g. 0x0b00006f 0x00000013 ...)
+set $pc = 0x40000000    # re-enter demo at _start so main is hit cleanly
+break main
+continue
+bt
+</code></pre>
+<p>Expected: stop at <code>main</code> (typically around <code>0x4000069c</code>); <code>bt</code> shows <code>#0  main ()</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="hardware-based-workflow-using-arty"><a class="header" href="#hardware-based-workflow-using-arty">Hardware based workflow using Arty</a></h1>
+<p>Part of <a href="#system-integration--swd">Phase 3</a>. The repository table and the OpenOCD lanes stay on that page.</p>
+<p>Reference manual: <a href="https://digilent.com/reference/programmable-logic/arty-a7/reference-manual">https://digilent.com/reference/programmable-logic/arty-a7/reference-manual</a></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>Device</td><td><code>xc7a35ticsg324-1L</code> (<code>a7-35</code> variant)</td></tr>
+<tr><td>System clock</td><td><code>clk100</code>, 100 MHz</td></tr>
+<tr><td>USB</td><td>On-board FTDI FT2232HQ — <strong>USB-JTAG (programming) + USB-UART (console)</strong> on one cable</td></tr>
+<tr><td>Programmer</td><td>OpenOCD via <code>openocd_xc7_ft2232.cfg</code> + <code>bscan_spi_xc7a35t.bit</code></td></tr>
+<tr><td>PMOD connectors</td><td>JA/JB/JC/JD → <code>pmoda</code>/<code>pmodb</code>/<code>pmodc</code>/<code>pmodd</code></td></tr>
+<tr><td>SWD probe</td><td>External CMSIS-DAP (MCU-Link) on <strong>Pmod JB</strong> — not the on-board FTDI</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="jtag-on-arty--end-to-end-workflow"><a class="header" href="#jtag-on-arty--end-to-end-workflow">JTAG on Arty — end-to-end workflow</a></h2>
+<p>Official stack only (<code>--with-privileged-debug</code>).</p>
+<p><code>--with-privileged-debug</code> alone is <strong>not enough</strong> on hardware. Without <code>--jtag-tap</code> the DTM is
+tunneled, and its <code>debugPort_*</code> signals need a vendor boundary-scan primitive (<code>BSCANE2</code> on a
+Xilinx USER chain). That binding is now upstream as an explicit second flag,
+<strong><code>--with-cpu-jtag-debug</code></strong> — LiteX <a href="https://github.com/enjoy-digital/litex/pull/2572">#2572</a>
+(<code>LiteXSoC.add_cpu_jtag_debug()</code>, default USER4, IR <code>0x23</code>) and linux-on-litex-vexriscv
+<a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/459">#459</a>. USER1 stays free for
+<code>jtagbone</code>. It replaces the original
+<a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/458">#458</a>, which was closed unmerged;
+the hardware results below were taken with #458's <code>BSCANE2</code> instance, the same USER4 / IR <code>0x23</code>
+binding.</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Arty</li>
+<li>OpenOCD master with standard RISC-V target</li>
+<li><code>riscv64-unknown-elf-gdb</code></li>
+</ul>
+<p><strong>Configs</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>openocd_arty_bscan.cfg</code></td><td>Fits on-board FT2232 into the Xilinx TAP</td></tr>
+<tr><td><code>openocd_arty_official.cfg</code></td><td>JTAG on Arty hardware. Composes <code>openocd_arty_bscan.cfg</code> (adapter + Xilinx TAP) with <code>riscv_jtag_tunneled.tcl</code> (the <code>riscv</code> target + <code>use_bscan_tunnel</code>).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Terminal 1 — Build and Flash on Arty</p>
+<pre><code class="language-bash"># Stock LiteX + linux-on-litex-vexriscv master (litex#2572 / linux-on-litex-vexriscv#459)
+./make.py --board=arty --cpu-count=1 --with-privileged-debug --with-cpu-jtag-debug --build --load
+</code></pre>
+<p>Expected in OpenOCD: <code>Examined RISC-V core; found 1 harts</code> and <code>XLEN=32, misa=0x40141101</code>.</p>
+<p>Terminal 2 — OpenOCD (after Terminal 1 is up)</p>
+<pre><code class="language-bash">openocd -f litex/litex/tools/debug/openocd_arty_official.cfg
+</code></pre>
+<p>Terminal 3 — GDB (after OpenOCD is ready)</p>
+<pre><code class="language-bash">riscv64-unknown-elf-gdb -ex "set arch riscv:rv32"   -ex "target extended-remote localhost:3333"   linux-on-litex-vexriscv/build/arty/software/bios/bios.elf
+</code></pre>
+<hr>
+<h2 id="swd-on-arty--end-to-end-workflow"><a class="header" href="#swd-on-arty--end-to-end-workflow">SWD on Arty — end-to-end workflow</a></h2>
+<p>Official stack only (<code>--with-swd-debug</code>; that flag implies <code>--with-privileged-debug</code>).
+One transport per bitstream — do not combine with <code>--jtag-tap</code>.</p>
+<p><code>--with-swd-debug</code> alone is <strong>not enough</strong> on hardware. Unlike JTAG (which reuses the on-board FT2232 as a tunneled TAP), SWD needs an <strong>external CMSIS-DAP probe</strong> and two <strong>user I/O</strong> pins. Pinout lives in
+<a href="https://github.com/disdi/linux-on-litex-vexriscv/blob/swd-arty/soc_linux.py"><code>soc_linux.py</code></a>
+(<code>_swd_pmod_io</code> / <code>add_cpu_swd_debug</code>) on
+<a href="https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty">https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty</a>, proposed upstream as
+linux-on-litex-vexriscv <a href="https://github.com/litex-hub/linux-on-litex-vexriscv/pull/469">#469</a>.
+The LiteX side (<code>--with-swd-debug</code>, <code>VexRiscvSMP.with_swd</code>) landed in LiteX
+<a href="https://github.com/enjoy-digital/litex/pull/2669">#2669</a> (<code>9e76f9ae0</code>). #469 is still open.</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Arty</li>
+<li>CMSIS-DAP probe (MCU-Link is the verified one) + jumper wires</li>
+<li>OpenOCD <strong>master</strong> for the raw-AP smoke; the <strong>Vexriscv fork</strong>
+(<a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>) for GDB support.</li>
+<li><code>riscv64-unknown-elf-gdb</code></li>
+</ul>
+<p><strong>Hardware connection</strong></p>
+<p>Two USB cables to the host. The FTDI does <strong>not</strong> carry SWD.</p>
+<pre><code class="language-text">Host PC
+ ├─ USB ── FT2232 (Arty J10) ── bitstream load + UART console
+ └─ USB ── MCU-Link (CMSIS-DAP)
+              SWCLK ──► JB3 ──► cluster swd_clk ──► SwdPhy
+              SWDIO ◄─► JB7 ── IOBUF (swdio_i / o / oe)
+                                 └── SwdPhy → SwdDp → DMI gateway → DebugModule
+</code></pre>
+<p><code>--with-swd-debug</code> brings SWCLK / SWDIO out on <strong>Pmod JB</strong> (high-speed header: no 200 Ω series resistors, which matters for bidirectional SWDIO turnaround). Do <strong>not</strong> use JA or JD.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Signal</th><th>LiteX pin</th><th>Pmod JB</th><th>FPGA ball</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>SWCLK</strong></td><td><code>pmodb:2</code></td><td><strong>JB3</strong></td><td><code>D15</code></td><td>Probe-driven, gated clock</td></tr>
+<tr><td><strong>SWDIO</strong></td><td><code>pmodb:4</code></td><td><strong>JB7</strong></td><td><code>J17</code></td><td>Bidirectional; FPGA <code>PULLUP TRUE</code> (ADI)</td></tr>
+<tr><td><strong>GND</strong></td><td>—</td><td><strong>JB11</strong></td><td>—</td><td>Common ground (required)</td></tr>
+<tr><td><strong>GND (2nd)</strong></td><td>—</td><td><strong>JB5</strong></td><td>—</td><td><strong>Required</strong> — second ground return, see below</td></tr>
+<tr><td><strong>3.3 V (VTref)</strong></td><td>—</td><td><strong>JB12</strong></td><td>—</td><td><strong>Required for the MCU-Link</strong> — see below</td></tr>
+</tbody>
+</table>
+</div>
+<p>Looking into the 12-pin Pmod:</p>
+<pre><code class="language-text">JB1        JB2  JB3=SWCLK  JB4   JB5=GND(2nd)  JB6=3V3
+JB7=SWDIO  JB8  JB9        JB10  JB11=GND      JB12=3V3 (VTref)
+</code></pre>
+<p>MCU-Link 10-pin Cortex debug header → Arty:</p>
+<pre><code class="language-text">MCU-Link pin 4 (SWCLK)    → Arty JB3
+MCU-Link pin 2 (SWDIO)    → Arty JB7
+MCU-Link pin 3 (GND)      → Arty JB11
+MCU-Link pin 5 (GND)      → Arty JB5    (second ground, required)
+MCU-Link pin 1 (VTref)    → Arty JB12   (required on the MCU-Link)
+</code></pre>
+<p><strong>Configs</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>openocd_arty_swd.cfg</code></td><td>CMSIS-DAP adapter. Hardware sibling of <code>openocd_swd_remote.cfg</code> — same DAP/DMI helpers, <code>remote_bitbang</code> swapped for <code>cmsis-dap</code> + <code>usb_bulk</code>.</td></tr>
+<tr><td><code>vexriscv_swd.cfg</code></td><td>SW-DP + DAP + <code>vexriscv_dmi_read/write</code> + <code>vexriscv_swd_smoke</code> — <strong>reused from sim, unchanged</strong></td></tr>
+<tr><td><code>vexriscv_swd_riscv_master.cfg</code></td><td>Vexriscv fork: <code>dtm create -type vexriscv-gateway</code> + <code>riscv</code> + <code>gdb-attach halt</code> — <strong>reused from sim, unchanged</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>Terminal 1 — Build and Flash on Arty</p>
+<pre><code class="language-bash">#   Needs linux-on-litex-vexriscv#469 (https://github.com/disdi/linux-on-litex-vexriscv/tree/swd-arty)
+#   and LiteX#2669 (https://github.com/disdi/litex/tree/vexriscv-smp-swd)
+./make.py --board=arty --cpu-count=1 --with-swd-debug --build --load
+</code></pre>
+<p>The first SWD build regenerates the cluster via sbt (no <code>_Swd</code> netlist ships prebuilt).
+Expected name: <code>VexRiscvLitexSmpCluster_Cc1_…_Ood_Pd_Hb1_Swd</code>.</p>
+<p>Terminal 2 — raw-AP smoke (stock master; no GDB)</p>
+<pre><code class="language-bash">openocd -s tcl \
+  -f litex/litex/tools/debug/openocd_arty_swd.cfg \
+  -f litex/litex/tools/debug/vexriscv_swd.cfg \
+  -c init -c vexriscv_swd_smoke -c shutdown
+</code></pre>
+<p>Success indicators:</p>
+<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
+AP_IDR   = 0x74726976
+dmstatus = 0x004c0c82 (version=2 authenticated=1 allrunning=1 allhalted=0)
+PASS: SWD -&gt; SW-DP -&gt; DMI gateway -&gt; DebugModule
+</code></pre>
+<p><code>dmstatus</code> is bit-identical to the sim value.</p>
+<p>Terminal 2 — <code>riscv</code> target + GDB server (Vexriscv fork: <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a>)</p>
+<pre><code class="language-bash"># Use the openocd binary built from:
+#   https://github.com/disdi/openocd/tree/vexriscv-gateway
+openocd -s tcl \
+  -f litex/litex/tools/debug/openocd_arty_swd.cfg \
+  -f litex/litex/tools/debug/vexriscv_swd.cfg \
+  -f litex/litex/tools/debug/vexriscv_swd_riscv_master.cfg
+</code></pre>
+<p>Success indicators:</p>
+<pre><code class="language-text">Info : SWD DPIDR 0x0ba11aab
+Info : [vexriscv.rv] Examined RISC-V core
+Info : [vexriscv.rv]  XLEN=32, misa=0x40141101
+</code></pre>
+<p><code>misa=0x40141101</code> = RV32 I+M+A+S+U.</p>
+<p>Terminal 3 — GDB (after OpenOCD is ready)</p>
+<pre><code class="language-bash">riscv64-unknown-elf-gdb -ex "set arch riscv:rv32"   -ex "target extended-remote localhost:3333"   linux-on-litex-vexriscv/build/arty/software/bios/bios.elf
+</code></pre>
+<p>Hardware is not limited the way the <a href="#simulation-based-workflow-using-verilator">simulation</a> is: GDB <code>load</code> and <code>stepi</code> both work (CMSIS-DAP at
+1 MHz vs <code>swdremote</code> pacing). Debug <code>demo.elf</code> (linked at <code>0x40000000</code>):</p>
+<pre><code class="language-gdb">monitor halt
+load demo/demo.elf
+set $pc = 0x40000000
+break main
+continue
+bt
+</code></pre>
+<p>Expected: stop at <code>main</code> (typically around <code>0x4000069c</code>); <code>bt</code> shows <code>#0  main ()</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="testing"><a class="header" href="#testing">Testing</a></h1>
 <h3 id="phase-4-verification-and-testing"><a class="header" href="#phase-4-verification-and-testing">Phase 4: Verification and Testing</a></h3>
-<p>Host-visible <strong>sim</strong> paths that already pass are tracked under <a href="#system-integration--swd">Phase 3</a>
+<p>Host-visible <strong>sim</strong> paths that already pass are tracked under <a href="#simulation-based-workflow-using-verilator">Simulation (Verilator)</a>
 (raw-AP smoke, <code>riscv</code> examine, GDB attach/regs, demo break/continue). This chapter is
 the broader regression matrix — much of it still open, especially on hardware.</p>
 <hr>
@@ -1519,8 +1526,8 @@ the broader regression matrix — much of it still open, especially on hardware.
 <h4 id="done"><a class="header" href="#done">Done</a></h4>
 <ul>
 <li><input disabled="" type="checkbox" checked=""> Phase 2A–2C architecture chapters in this book (<code>SwdPhy</code> / <code>SwdDp</code> / <code>SwdDmiGateway</code>)</li>
-<li><input disabled="" type="checkbox" checked=""> Operator how-to for <strong>sim</strong> three-terminal attach (JTAG and SWD) — <a href="#system-integration--swd">Phase 3</a></li>
-<li><input disabled="" type="checkbox" checked=""> Operator how-to for <strong>Arty hardware</strong> (JTAG via BSCANE2 USER4; SWD via MCU-Link CMSIS-DAP on Pmod JB) — <a href="#system-integration--swd">Phase 3</a></li>
+<li><input disabled="" type="checkbox" checked=""> Operator how-to for <strong>sim</strong> three-terminal attach (JTAG and SWD) — <a href="#simulation-based-workflow-using-verilator">Simulation (Verilator)</a></li>
+<li><input disabled="" type="checkbox" checked=""> Operator how-to for <strong>Arty hardware</strong> (JTAG via BSCANE2 USER4; SWD via MCU-Link CMSIS-DAP on Pmod JB) — <a href="#hardware-based-workflow-using-arty">Hardware (Arty)</a></li>
 <li><input disabled="" type="checkbox" checked=""> Document placeholder <code>DPIDR</code>, <code>AP_IDR</code>, and Phase 2C <code>DMI_ADDR</code> / <code>DMI_DATA</code> / <code>POSTED_READ</code> map (see <a href="#phase-2c--dmi-gateway-clock-crossing--debugmodule-integration">Phase 2C</a>)</li>
 <li><input disabled="" type="checkbox" checked=""> Published OpenOCD Vexriscv fork: <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a> (9786 + fixes + gateway; still unmerged upstream)</li>
 </ul>

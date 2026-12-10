@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-10d1f438.js";
+            window.path_to_searchindex_js = "searchindex-baa223af.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-73279bd6.js"></script>
+        <script src="toc-78212587.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -202,8 +202,8 @@
 <tr><td>Phase 3 step 1 (LiteX + raw-AP smoke)</td><td>✅ DPIDR + <code>dmstatus</code> over SWD</td></tr>
 <tr><td>Phase 3 step 2 (<code>riscv</code> + GDB)</td><td>✅ Vexriscv fork — <a href="https://github.com/disdi/openocd/tree/vexriscv-gateway">disdi/openocd <code>vexriscv-gateway</code></a> (master + Gerrit 9786 + VexRiscv gateway)</td></tr>
 <tr><td>Phase 3 step 2b (demo <code>break</code> / <code>continue</code>)</td><td>✅ Preload path on the Vexriscv fork; no GDB <code>load</code> in sim</td></tr>
-<tr><td>Phase 3 step 3 (JTAG on Arty)</td><td>✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: <a href="./sys_int.html">Phase 3</a></td></tr>
-<tr><td>Phase 3 step 3 (SWD on Arty)</td><td>✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + <code>riscv</code> examine + GDB <code>load</code> / <code>break</code> / <code>stepi</code>. Operator how-to: <a href="./sys_int.html">Phase 3</a></td></tr>
+<tr><td>Phase 3 step 3 (JTAG on Arty)</td><td>✅ 2026-08-20 — tunneled DTM via BSCANE2 USER4; on-board FT2232. Operator how-to: <a href="./sys_int_arty.html">Hardware (Arty)</a></td></tr>
+<tr><td>Phase 3 step 3 (SWD on Arty)</td><td>✅ 2026-08-29 — MCU-Link CMSIS-DAP → Pmod JB; smoke + <code>riscv</code> examine + GDB <code>load</code> / <code>break</code> / <code>stepi</code>. Operator how-to: <a href="./sys_int_arty.html">Hardware (Arty)</a></td></tr>
 <tr><td>Phase 4–5</td><td>Partial — sim and Arty attach done; full regression matrix and placeholder <code>DPIDR</code> / <code>AP_IDR</code> still open</td></tr>
 </tbody>
 </table>
