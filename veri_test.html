@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-7c858740.js";
+            window.path_to_searchindex_js = "searchindex-10d1f438.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-73279bd6.js"></script>
@@ -191,18 +191,9 @@ the broader regression matrix — much of it still open, especially on hardware.
 <li><input disabled="" type="checkbox" checked=""> GDB attach / registers / memory R/W over SWD</li>
 <li><input disabled="" type="checkbox" checked=""> GDB <code>break main</code> / <code>continue</code> / backtrace on preloaded demo (no GDB <code>load</code>)</li>
 </ul>
-<h4 id="still-open"><a class="header" href="#still-open">Still open</a></h4>
+<h4 id="decided"><a class="header" href="#decided">Decided</a></h4>
 <ul>
-<li><input disabled="" type="checkbox"> Automated <strong>SWD</strong> stimuli via custom OpenOCD target on real <strong>CMSIS-DAP</strong> hardware (Arty)</li>
-<li><input disabled="" type="checkbox"> Test <code>dmactive</code> activation/deactivation sequence (formal matrix)</li>
-<li><input disabled="" type="checkbox"> Test abstract command error handling (all 7 <code>cmderr</code> codes)</li>
-<li><input disabled="" type="checkbox"> Test EBREAK behavior with <code>dcsr.ebreakm</code> / <code>ebreaks</code> / <code>ebreaku</code> combinations</li>
-<li><input disabled="" type="checkbox"> Test single-step across privilege mode transitions</li>
-<li><input disabled="" type="checkbox"> Test trigger module: each trigger type, chaining, <code>dmode</code> security</li>
-<li><input disabled="" type="checkbox"> Test System Bus Access error handling (if implemented)</li>
-<li><input disabled="" type="checkbox"> Test authentication mechanism (if implemented)</li>
-<li><input disabled="" type="checkbox"> Decide <code>dmstatus.version</code> claim (<code>2</code> = 0.13 vs <code>3</code> = 1.0). Upstream <code>dev</code> and the Arty image report 2. <a href="https://github.com/SpinalHDL/SpinalHDL/pull/2017">SpinalHDL#2017</a> (open, head <code>72d651620</code>) sets <code>DebugModuleFiber</code> to version 3, leaves <code>dtmcs.version</code> at 1, and rejects a <code>version</code> other than 3 before the module is built</li>
-<li><input disabled="" type="checkbox"> Regression suite for all implemented features (CI-friendly)</li>
+<li><input disabled="" type="checkbox" checked=""> <code>dmstatus.version</code> claim is 3 (1.0) on upstream <code>dev</code>. <a href="https://github.com/SpinalHDL/SpinalHDL/pull/2017">SpinalHDL#2017</a> (merged <code>398ca6ed</code>, 2026-12-06, head <code>72d651620</code>) sets <code>DebugModuleFiber</code> to version 3, leaves <code>dtmcs.version</code> at 1, and rejects a <code>version</code> other than 3 before the module is built.</li>
 </ul>
 <hr>
                     </main>
